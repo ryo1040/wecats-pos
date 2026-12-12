@@ -80,6 +80,9 @@ final class SettingsPresenter: SettingsPresenterProtocol {
     }
     
     func handleSetSalesMasterError(_ error: Error, salesMaster: SalesMasterModel) {
+        // TODO: 400（入力不正・対象の商品が見つからない）の場合も通信エラーとして表示され、再試行しても同じエラーになる。
+        //       error.asAppError が .badRequest の場合は、APIErrorResponse の message（set-sales-master が返す日本語の文言）を
+        //       表示し、再試行ボタンは出さないようにする。
         self.wireframe.presentAlert(Sentence.MSG_NETWORK_ERROR, buttonTitle: Sentence.DIALOG_BTN_RETRY)
             .subscribe(onNext: { [unowned self] option in
                 if option == Sentence.DIALOG_BTN_RETRY {
