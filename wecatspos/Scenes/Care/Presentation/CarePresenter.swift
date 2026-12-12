@@ -69,6 +69,8 @@ final class CarePresenter: CarePresenterProtocol {
     
     func setCareInfo(selectedCareType: Int, selectedRow: CareInfoModel) {
         let formatter = DateFormatter()
+        // 端末のカレンダー設定（和暦など）に関係なく西暦で出力する
+        formatter.locale = Locale(identifier: "ja_JP_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
         let param = SetCareInfoRequestParam(catId: selectedRow.catId, careType: selectedCareType, careDate: formatter.string(from: Date()), memo: "")
         
@@ -88,6 +90,9 @@ final class CarePresenter: CarePresenterProtocol {
     }
     
     func handleSetCareInfoError(_ error: Error, selectedCareType: Int, selectedRow: CareInfoModel) {
+        // TODO: 400（入力不正）の場合も通信エラーとして表示され、再試行しても同じエラーになる。
+        //       error.asAppError が .badRequest の場合は、APIErrorResponse の message（set-care-info が返す日本語の文言）を
+        //       表示し、再試行ボタンは出さないようにする。
         self.wireframe.presentAlert(Sentence.MSG_NETWORK_ERROR, buttonTitle: Sentence.DIALOG_BTN_RETRY)
             .subscribe(onNext: { [unowned self] option in
                 if option == Sentence.DIALOG_BTN_RETRY {
@@ -117,6 +122,9 @@ final class CarePresenter: CarePresenterProtocol {
     }
     
     func handleEditCareMemoError(_ error: Error, selectedCareType: Int, selectedRow: CareInfoModel) {
+        // TODO: 400（入力不正）の場合も通信エラーとして表示され、再試行しても同じエラーになる。
+        //       error.asAppError が .badRequest の場合は、APIErrorResponse の message（set-care-info が返す日本語の文言）を
+        //       表示し、再試行ボタンは出さないようにする。
         self.wireframe.presentAlert(Sentence.MSG_NETWORK_ERROR, buttonTitle: Sentence.DIALOG_BTN_RETRY)
             .subscribe(onNext: { [unowned self] option in
                 if option == Sentence.DIALOG_BTN_RETRY {
